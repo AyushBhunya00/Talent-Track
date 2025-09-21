@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAI TalentTrack - Sports Talent Assessment Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Add new styles for mode selection */
+        .mode-selection {
+            background: var(--color-surface);
+            padding: var(--space-24);
+            border-radius: var(--radius-lg);
+            border: 2px solid #32b8c6;
+            margin-bottom: var(--space-32);
+        }
+
+        .mode-selection h2 {
+            color: #1E88E5;
+            margin-bottom: var(--space-20);
+            text-align: center;
+            font-weight: var(--font-weight-bold);
+        }
+
+        .mode-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-20);
+        }
+
+        .mode-card {
+            background: var(--color-bg-1);
+            padding: var(--space-24);
+            border-radius: var(--radius-lg);
+            border: 2px solid #32b8c6;
+            cursor: pointer;
+            transition: all var(--duration-normal) var(--ease-standard);
+            text-align: center;
+            position: relative;
+        }
+
+        .mode-card.selected {
+            background: linear-gradient(135deg, rgba(30, 136, 229, 0.1), rgba(50, 184, 198, 0.1));
+            border-color: #1E88E5;
+            box-shadow: var(--shadow-md);
+        }
+
+        .mode-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: var(--space-12);
+            right: var(--space-12);
+            width: 24px;
+            height: 24px;
+            background: #1E88E5;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .mode-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-16);
+        }
+
+        .mode-card h3 {
+            color: #1E88E5;
+            margin-bottom: var(--space-12);
+            font-weight: var(--font-weight-bold);
+        }
+
+        .mode-card p {
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+            font-weight: var(--font-weight-medium);
+        }
+
+        .mode-indicator {
+            display: inline-block;
+            padding: var(--space-4) var(--space-12);
+            background: #32b8c6;
+            color: white;
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+            margin-top: var(--space-16);
+        }
+
+        @media (max-width: 768px) {
+            .mode-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Navigation -->
+    <nav class="navbar" id="mainNav">
+        <div class="container">
+            <div class="navbar-brand">
+                <h1>🏆  TalentTrack</h1>
+                <span class="brand-subtitle"><h4>Sports Authority of India</h4></span>
+            </div>
+            <div class="navbar-menu">
+                <a href="#" class="nav-link active" onclick="showSection('welcome')"><h4>Home</h4></a>
+                <a href="#" class="nav-link" onclick="showSection('dashboard')" id="dashboardNavLink"><h4>Dashboard</h4></a>
+                <a href="#" class="nav-link" onclick="showSection('tests')" id="testsNavLink"><h4>Tests</h4></a>
+                <a href="#" class="nav-link" onclick="showSection('leaderboard')"><h4>Leaderboard</h4></a>
+                <a href="#" class="nav-link" onclick="showSection('profile')" id="profileNavLink"><h4>Profile</h4></a>
+                <a href="#" class="nav-link hidden" onclick="showSection('adminDashboard')" id="adminNavLink"><h4>Admin Panel</h4></a>
+            </div>
+            <div class="auth-section">
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn--primary" onclick="showSignIn()">Sign In</button>
+                    <button class="btn btn--primary" onclick="showSignUp()">Register</button>
+                    <button class="btn btn--primary" onclick="showAdminLogin()">SAI Admin</button>
+                </div>
+                <div class="user-menu hidden" id="userMenu">
+                    <span class="user-greeting" id="userGreeting">Welcome!</span>
+                    <button class="btn btn--outline btn--sm" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <section id="welcome" class="section active">
+        <div class="hero-section">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span><h3>🇮🇳 Government of India Initiative</h3></span>
+                    </div>
+                    <h1>Sports Authority of India<br>Talent Assessment Platform</h1>
+                    <p class="hero-description">Scientific sports talent identification through advanced fitness assessments. Join thousands of young athletes in India's premier sports development program.</p>
+                    
+                    <div class="feature-highlights">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔬</div>
+                            <h3>Scientific Testing</h3>
+                            <p>Evidence-based fitness assessments following international standards</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3>Progress Tracking</h3>
+                            <p>Comprehensive analytics and performance monitoring over time</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🏆</div>
+                            <h3>Talent Recognition</h3>
+                            <p>Get recognized for exceptional performance and earn achievements</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-showcase">
+                        <div class="stat-item">
+                            <div class="stat-number">15,000+</div>
+                            <div class="stat-label">Registered Athletes</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">50,000+</div>
+                            <div class="stat-label">Tests Completed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">28</div>
+                            <div class="stat-label">Indian States</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">200+</div>
+                            <div class="stat-label">Sports Centers</div>
+                        </div>
+                    </div>
+
+                    <div class="cta-section">
+                        <button class="btn btn--primary btn--lg" onclick="showSignUp()">Start Your Assessment</button>
+                        <button class="btn btn--primary btn--lg" onclick="showSignIn()">Sign In</button>
+                        <button class="btn btn--primary btn--lg" onclick="showAdminLogin()">SAI Admin Portal</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section">
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="greeting-section">
+                    <h1 id="dashboardGreeting">Good morning, Athlete!</h1>
+                    <p>Ready to push your limits today?</p>
+                </div>
+                <div class="quick-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalTestsCompleted">0</div>
+                        <div class="stat-label">Tests Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="averageScoreDisplay">0</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="currentRank">--</div>
+                        <div class="stat-label">Current Rank</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-actions">
+                <button class="btn btn--primary" onclick="showSection('tests')">Take Fitness Test</button>
+                <button class="btn btn--outline" onclick="showSection('leaderboard')">View Rankings</button>
+                <button class="btn btn--outline" onclick="showSection('profile')">My Progress</button>
+            </div>
+
+            <div class="mode-selection">
+                <h2>Assessment Mode</h2>
+                <div class="mode-options">
+                    <div class="mode-card" id="athleteModeCard" onclick="setAssessmentMode('athlete')">
+                        <div class="mode-icon">🏅</div>
+                        <h3>Assessment</h3>
+                        <p>Comprehensive testing with advanced analytics, detailed performance tracking, and goal setting for serious athletes.</p>
+                        <div class="mode-indicator">Leaderboard Enabled</div>
+                    </div>
+                    <div class="mode-card" id="casualModeCard" onclick="setAssessmentMode('casual')">
+                        <div class="mode-icon">🚶‍♂️</div>
+                        <h3>Practice Mode</h3>
+                        <p>Simplified fitness assessment with basic tracking and encouraging feedback for fitness enthusiasts.</p>
+                        <div class="mode-indicator">Practice Only</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="recent-activity">
+                    <h2>Recent Activity</h2>
+                    <div id="activityFeed" class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon">🎯</div>
+                            <div class="activity-text">
+                                <strong>Welcome to SAI TalentRack!</strong>
+                                <span>Complete your first fitness test to get started</span>
+                            </div>
+                            <div class="activity-time">Today</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="performance-chart-section">
+                    <h2>Performance Overview</h2>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="dashboardChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard Section -->
+    <section id="adminDashboard" class="section">
+        <div class="container">
+            <div class="admin-header">
+                <div class="admin-greeting-section">
+                    <h1 id="adminGreeting">SAI Administration Dashboard</h1>
+                    <p>Monitor athlete performance and talent development across India</p>
+                </div>
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCandidates">156</div>
+                        <div class="stat-label">Total Candidates</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeToday">23</div>
+                        <div class="stat-label">Active Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="testsCompletedAdmin">1,247</div>
+                        <div class="stat-label">Tests Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="averageScoreAdmin">76.3</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-content">
+                <div class="admin-section">
+                    <h2>Candidate Management</h2>
+                    <div class="candidate-filters">
+                        <input type="text" class="form-control" placeholder="Search candidates..." id="candidateSearch" onkeyup="filterCandidates()">
+                        <select class="form-control" id="stateFilter" onchange="filterCandidates()">
+                            <option value="all">All States</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Punjab">Punjab</option>
+                        </select>
+                        <select class="form-control" id="performanceFilter" onchange="filterCandidates()">
+                            <option value="all">All Performance</option>
+                            <option value="elite">Elite (90+)</option>
+                            <option value="excellent">Excellent (80-89)</option>
+                            <option value="good">Good (70-79)</option>
+                            <option value="average">Average (60-69)</option>
+                        </select>
+                    </div>
+                    <div class="candidates-table" id="candidatesTable">
+                        <!-- Candidates populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="admin-analytics">
+                    <div class="analytics-section">
+                        <h2>Performance Analytics</h2>
+                        <div class="chart-container" style="position: relative; height: 400px;">
+                            <canvas id="adminPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-section">
+                        <h2>Geographic Distribution</h2>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="geographicChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="analytics-section">
+                        <h2>Test Category Analysis</h2>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tests Section -->
+    <section id="tests" class="section">
+        <div class="container">
+            <div class="tests-header">
+                <h1>Fitness Assessment Tests</h1>
+                <p>Choose a test to begin your scientific fitness assessment</p>
+            </div>
+
+            <div class="tests-grid">
+                <div class="test-card" onclick="startTest('vertical_jump')">
+                    <div class="test-icon">⬆️</div>
+                    <h3>Vertical Jump Test</h3>
+                    <p>Measures leg power and explosive strength</p>
+                    <div class="test-meta">
+                        <span class="duration">⏱️ 2-3 minutes</span>
+                        <span class="difficulty easy">Easy</span>
+                        <span class="category">Power</span>
+                    </div>
+                </div>
+
+                <div class="test-card" onclick="startTest('shuttle_run')">
+                    <div class="test-icon">🏃‍♂️</div>
+                    <h3>20m Shuttle Run</h3>
+                    <p>Tests agility, speed, and coordination</p>
+                    <div class="test-meta">
+                        <span class="duration">⏱️ 3-4 minutes</span>
+                        <span class="difficulty medium">Medium</span>
+                        <span class="category">Agility</span>
+                    </div>
+                </div>
+
+                <div class="test-card" onclick="startTest('sit_ups')">
+                    <div class="test-icon">💪</div>
+                    <h3>1-Minute Sit-ups</h3>
+                    <p>Measures abdominal strength and endurance</p>
+                    <div class="test-meta">
+                        <span class="duration">⏱️ 2 minutes</span>
+                        <span class="difficulty easy">Easy</span>
+                        <span class="category">Strength</span>
+                    </div>
+                </div>
+
+                <div class="test-card" onclick="startTest('push_ups')">
+                    <div class="test-icon">🤲</div>
+                    <h3>Maximum Push-ups</h3>
+                    <p>Tests upper body strength and endurance</p>
+                    <div class="test-meta">
+                        <span class="duration">⏱️ 3-5 minutes</span>
+                        <span class="difficulty medium">Medium</span>
+                        <span class="category">Strength</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leaderboard Section -->
+    <section id="leaderboard" class="section">
+        <div class="container">
+            <div class="leaderboard-header">
+                <h1>National Leaderboard</h1>
+                <div class="leaderboard-filters">
+                    <select class="form-control" id="testFilter" onchange="filterLeaderboard()">
+                        <option value="vertical_jump">Vertical Jump</option>
+                        <option value="shuttle_run">Shuttle Run</option>
+                        <option value="sit_ups">Sit-ups</option>
+                        <option value="push_ups">Push-ups</option>
+                    </select>
+                    <select class="form-control" id="genderFilter" onchange="filterLeaderboard()">
+                        <option value="all">All Genders</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                    <select class="form-control" id="ageFilter" onchange="filterLeaderboard()">
+                        <option value="all">All Ages</option>
+                        <option value="9-12">9-12 years</option>
+                        <option value="13-16">13-16 years</option>
+                        <option value="17-20">17-20 years</option>
+                        <option value="21-25">21-25 years</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="leaderboard-content">
+                <div class="podium-section">
+                    <div class="podium-winners" id="podiumWinners">
+                        <!-- Top 3 winners displayed here -->
+                    </div>
+                </div>
+
+                <div class="leaderboard-table">
+                    <div class="table-header">
+                        <span>Rank</span>
+                        <span>Athlete</span>
+                        <span>Score</span>
+                        <span>Location</span>
+                        <span>Date</span>
+                    </div>
+                    <div id="leaderboardEntries" class="table-body">
+                        <!-- Leaderboard entries populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile" class="section">
+        <div class="container">
+            <div class="profile-layout">
+                <div class="profile-sidebar">
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <div class="avatar-circle" id="profileAvatar">
+                                <span>👤</span>
+                            </div>
+                        </div>
+                        <h2 id="profileName">User Name</h2>
+                        <p id="profileEmail">email@example.com</p>
+                        
+                        <div class="profile-stats">
+                            <div class="stat-row">
+                                <span class="stat-label">Age:</span>
+                                <span class="stat-value" id="profileAge">--</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Height:</span>
+                                <span class="stat-value" id="profileHeight">--</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Weight:</span>
+                                <span class="stat-value" id="profileWeight">--</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Location:</span>
+                                <span class="stat-value" id="profileLocation">--</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Experience:</span>
+                                <span class="stat-value" id="profileExperience">--</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn--primary btn--full-width" onclick="editProfile()">Edit Profile</button>
+                    </div>
+                </div>
+
+                <div class="profile-content">
+                    <div class="achievements-section">
+                        <h3>Achievement Badges</h3>
+                        <div id="profileBadges" class="badges-grid">
+                            <!-- Badges populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="personal-records-section">
+                        <h3>Personal Records</h3>
+                        <div id="personalRecordsList" class="records-grid">
+                            <!-- Personal records populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="progress-chart-section">
+                        <h3>Progress Over Time</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration Modal -->
+    <div class="modal hidden" id="signUpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Register for SAI TalentRack</h2>
+                <button class="modal-close" onclick="closeModal('signUpModal')">&times;</button>
+            </div>
+            <form id="signUpForm" class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="lastName" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="signInPassword" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-control" id="age" min="9" max="25" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <select class="form-control" id="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Height (cm)</label>
+                        <input type="number" class="form-control" id="height" min="100" max="250" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" class="form-control" id="weight" min="30" max="200" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">State</label>
+                        <select class="form-control" id="state" required>
+                            <option value="">Select State</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Punjab">Punjab</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <input type="text" class="form-control" id="city" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Experience Level</label>
+                    <select class="form-control" id="experience" required>
+                        <option value="">Select Experience</option>
+                        <option value="Beginner">Beginner (0-1 years)</option>
+                        <option value="Intermediate">Intermediate (2-3 years)</option>
+                        <option value="Advanced">Advanced (4+ years)</option>
+                    </select>
+                </div>
+
+                <form id="signUpForm" class="modal-body">
+                    <!-- Existing form fields -->
+                    <div class="form-group">
+                        <label class="form-label">Assessment Mode</label>
+                        <div class="mode-options">
+                            <div class="mode-card" onclick="selectMode(this, 'athlete')">
+                                <div class="mode-icon">🏅</div>
+                                <h3>Athlete Mode</h3>
+                                <p>Comprehensive testing with advanced analytics, detailed performance tracking, and goal setting for serious athletes.</p>
+                                <div class="mode-indicator">Leaderboard Enabled</div>
+                                <input type="radio" name="assessmentMode" value="athlete" style="display: none;" required>
+                            </div>
+                            <div class="mode-card" onclick="selectMode(this, 'casual')">
+                                <div class="mode-icon">🚶‍♂️</div>
+                                <h3>Casual Mode</h3>
+                                <p>Simplified fitness assessment with basic tracking and encouraging feedback for fitness enthusiasts.</p>
+                                <div class="mode-indicator">Practice Only</div>
+                                <input type="radio" name="assessmentMode" value="casual" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+                
+                <button type="submit" class="btn btn--primary btn--full-width">Register for SAI TalentRack</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sign In Modal -->
+    <div class="modal hidden" id="signInModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sign In to SAI TalentRack</h2>
+                <button class="modal-close" onclick="closeModal('signInModal')">&times;</button>
+            </div>
+            <form id="signInForm" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="signInEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="signInPassword" required>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full-width">Sign In</button>
+            </form>
+            <div class="modal-footer">
+                <!-- <div class="demo-credentials">
+                    <h4>Demo Candidate Accounts:</h4>
+                    <p><strong>Email:</strong> arjun.patel@email.com | <strong>Password:</strong> candidate123</p>
+                    <p><strong>Email:</strong> priya.singh@email.com | <strong>Password:</strong> candidate123</p>
+                </div> -->
+                <p>Don't have an account? <a href="#" onclick="closeModal('signInModal'); showSignUp();">Register here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal hidden" id="adminLoginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>SAI Admin Login</h2>
+                <button class="modal-close" onclick="closeModal('adminLoginModal')">&times;</button>
+            </div>
+            <form id="adminLoginForm" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Admin Email</label>
+                    <input type="email" class="form-control" id="adminEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="adminPassword" required>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full-width">Admin Sign In</button>
+            </form>
+            <div class="modal-footer">
+                <!-- <div class="demo-credentials">
+                    <h4>SAI Admin Credentials:</h4>
+                    <p><strong>Email:</strong> admin@sai.gov.in | <strong>Password:</strong> SAI2024Admin</p>
+                    <p><strong>Email:</strong> coach@sai.gov.in | <strong>Password:</strong> SAICoach123</p>
+                    <p><strong>Email:</strong> director@sai.gov.in | <strong>Password:</strong> SAIDirector456</p>
+                </div> -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Modal -->
+    <div class="modal hidden" id="testModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="testModalTitle">Fitness Test</h2>
+                <button class="modal-close" onclick="closeTestModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="test-interface">
+                    <div class="test-instructions" id="testInstructions">
+                        <!-- Instructions populated by JavaScript -->
+                    </div>
+                    
+                    <div class="test-recording">
+                        <div class="recording-area">
+                            <div class="camera-preview">
+                                <div class="preview-placeholder" id="cameraPreview">
+                                    <div class="preview-icon">📹</div>
+                                    <p>Position yourself in the camera frame</p>
+                                    <div class="pose-status" id="poseStatus">Ready to begin</div>
+                                </div>
+                                <div class="countdown-overlay hidden" id="countdownOverlay">
+                                    <div class="countdown-number" id="countdownNumber">3</div>
+                                    <div class="countdown-text">Get Ready!</div>
+                                </div>
+                            </div>
+                            
+                            <div class="recording-controls">
+                                <button class="btn btn--primary" id="startBtn" onclick="startRecording()">Start Test</button>
+                                <button class="btn btn--outline" id="stopBtn" onclick="stopTest()" disabled>Stop Test</button>
+                            </div>
+                            
+                            <div class="timer-display">
+                                <span id="testTimer">00:00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="benchmarks-panel" id="benchmarkPanel">
+                            <!-- Benchmarks populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="modal hidden" id="resultsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎉 Test Results</h2>
+                <button class="modal-close" onclick="closeModal('resultsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="results-display">
+                    <div class="score-circle">
+                        <span class="score-value" id="testScore">--</span>
+                        <span class="score-unit" id="testUnit">pts</span>
+                    </div>
+                    
+                    <div class="result-details">
+                        <div class="result-item">
+                            <span class="result-label">Test:</span>
+                            <span class="result-value" id="resultTestName">--</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Performance:</span>
+                            <span class="result-value" id="resultPerformance">--</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Category:</span>
+                            <span class="result-value" id="resultCategory">--</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Percentile:</span>
+                            <span class="result-value" id="resultPercentile">--</span>
+                        </div>
+                    </div>
+                    
+                    <div class="achievements-earned" id="newAchievements">
+                        <!-- New achievements shown here -->
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button class="btn btn--primary" onclick="closeModal('resultsModal')">Continue</button>
+                        <button class="btn btn--outline" onclick="retakeTest()">Try Again</button>
+                        <button class="btn btn--outline" onclick="exportResults()">Export Results</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation for Mobile -->
+    <nav class="bottom-nav" id="bottomNav">
+        <a href="#" class="nav-item active" onclick="showSection('welcome')">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label"><h4>Home</h4></span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('dashboard')" id="bottomDashboard">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label"><h4>Dashboard</h4></span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('tests')" id="bottomTests">
+            <span class="nav-icon">🎯</span>
+            <span class="nav-label"><h4>Tests</h4></span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('leaderboard')">
+            <span class="nav-icon">🏆</span>
+            <span class="nav-label"><h4>Rankings</h4></span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('profile')" id="bottomProfile">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label"><h4>Profile</h4></span>
+        </a>
+        <a href="#" class="nav-item hidden" onclick="showSection('adminDashboard')" id="bottomAdmin">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label"><h4>Admin</h4></span>
+        </a>
+    </nav>
+
+    <script src="app.js"></script>
+</body>
+</html>
